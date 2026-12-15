@@ -14,6 +14,8 @@ const names = {
   Visual: "视觉", Relational: "关系", Procedural: "过程推理", Untagged: "无属性标注",
   "Atomic Tasks": "原子任务", "Beverage Preparation": "饮品制作", "Cleaning and Sanitizing": "清洁消毒",
   Cooking: "烹饪", "Food Preparation": "食材准备", "Organizing and Storage": "整理收纳", Serving: "摆盘上菜",
+  "Pick and Place": "抓取与放置", "Sorting and Stacking": "排序与堆叠",
+  "Bimanual Cooperation": "双臂协作", "Tool Use and Interaction": "工具使用与交互操作",
   "Bimanual Tasks": "双臂任务", "Mobile Long-Horizon": "移动长程任务", "Mobile Pick-and-Place": "移动抓取放置",
   "Dexterous & Precise": "灵巧精细操作", "S1 · Instruction Following & Robustness": "第一季 · 指令跟随与鲁棒性",
   "S1 · Spatial Reasoning": "第一季 · 空间推理", "S1 · General Manipulation": "第一季 · 通用操作",
@@ -22,6 +24,7 @@ const names = {
   Training: "训练集", "Held-out evaluation": "留出评测", standard: "标准任务", random: "随机变体"
 }
 const groupOrder = {
+  twin: ["Pick and Place", "Sorting and Stacking", "Bimanual Cooperation", "Tool Use and Interaction"],
   dojo: ["Generalization","Precision","Memory","Long-Horizon","Open"],
   liberopro: ["LIBERO-Spatial","LIBERO-Object","LIBERO-Goal","LIBERO-10"],
   libero: ["LIBERO-Spatial","LIBERO-Object","LIBERO-Goal","LIBERO-100"],
@@ -29,7 +32,7 @@ const groupOrder = {
   lab: ["Visual","Relational","Procedural","Untagged"]
 }
 const clipNames = {
-  overlook: ["Overhead view","高位主视角"], training: ["Training demo","训练示范"],
+  world: ["World view","全局视角"], overlook: ["Overhead view","高位主视角"], training: ["Training demo","训练示范"],
   success: ["Successful demo","成功演示"], replay: ["Model replay","模型回放"],
   demo: ["Task demo","任务演示"], frame: ["Initial frame","初始画面"]
 }
@@ -45,6 +48,7 @@ function pickButton(text, active, action) {
 }
 
 let platforms = [], platform, group = "", filter = "", selected, mediaKind = ""
+let preferredWorldModel = ""
 const entryCount = () => platforms.reduce((n,p) => n + p.tasks.length, 0)
 
 function labels() {
@@ -133,9 +137,9 @@ function renderList() {
     thumb.alt = ""
     thumb.loading = "lazy"
     thumb.decoding = "async"
-    thumb.src = t.poster || t.image
+    thumb.src = t.worldViews?.[0]?.poster || t.poster || t.image
     b.append(thumb, node("span",title(t)))
-    if (t.clips.length) {
+    if (t.clips.length || t.worldViews?.length) {
       const glyph = node("span","▷","play-glyph")
       glyph.setAttribute("aria-hidden","true")
       b.append(glyph)
@@ -157,6 +161,9 @@ function renderPreview() {
   const frameLabel = t.split === "Held-out evaluation" || platform.key === "dojo" ? clipNames.frame : ["Dataset frame","数据集画面"]
   const frame = ["frame", t.image]
   const choices = [...t.clips, frame]
+  const worldViews = t.worldViews || []
+  const world = worldViews.find(view => view.code === preferredWorldModel) || worldViews[0]
+  if (world) choices.unshift(["world", world.video])
   const current = choices.find(([k]) => k === mediaKind) ||
     (t.split === "Held-out evaluation" ? frame : choices[0])
   mediaKind = current[0]
@@ -169,7 +176,7 @@ function renderPreview() {
   } else {
     const video = node("video")
     video.src = current[1]
-    video.poster = t.poster || t.image
+    video.poster = mediaKind === "world" ? world.poster : t.poster || t.image
     video.setAttribute("aria-label",title(t))
     video.controls = video.muted = video.playsInline = video.autoplay = video.loop = true
     video.addEventListener("error",() => {
@@ -188,6 +195,20 @@ function renderPreview() {
     b.dataset.kind = kind
     controls.append(b)
   }
+  if (mediaKind === "world") {
+    const label = node("label",tr("Robot","机型"),"world-model")
+    const select = node("select")
+    for (const view of worldViews) select.add(new Option(view.model, view.code))
+    select.value = world.code
+    select.onchange = () => {
+      preferredWorldModel = select.value
+      renderPreview()
+      $("worldModel").focus()
+    }
+    select.id = "worldModel"
+    label.append(select)
+    controls.append(label)
+  }
   const meta = node("dl")
   function field(label,value) {
     const pair = node("div")
@@ -195,7 +216,8 @@ function renderPreview() {
     meta.append(pair)
   }
   field(tr("Category","任务类别"),t.categories.map(groupName).join(" / "))
-  field(tr("Robot","机型"),t.robot)
+  field(tr("Robot","机型"),mediaKind === "world" ? world.model : t.robot)
+  if (mediaKind === "world") field(tr("Camera","相机"),world.camera)
   if (t.split) field(tr("Dataset split","数据划分"),groupName(t.split))
   if (t.variant) field(tr("Configuration","配置类型"),groupName(t.variant))
   if (t.layouts != null) field(tr("Layouts","布局数量"),t.layouts)
@@ -211,7 +233,7 @@ function redraw() {
 }
 
 async function start() {
-  const response = await fetch("./catalog.json")
+  const response = await fetch("./catalog.json?v=2")
   if (!response.ok) throw Error("Catalog HTTP "+response.status)
   platforms = await response.json()
   platform = platforms.find(p => p.key === "dojo") || platforms[0]

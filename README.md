@@ -20,7 +20,9 @@ RoboSim can sit inside a RUAWeb checkout. Its exporter reads the platform names 
 python3 scripts/sync_catalog.py --web ../web --jobs 6
 ```
 
-Run the export on the data host with Python 3 and FFmpeg with VP9 support. Use `--ffmpeg /path/to/ffmpeg` to select a binary. Media is deduplicated by content. Larger clips are encoded at up to 480 pixels wide and 12 fps for browser playback. Commit updated files under `docs/` and push to `main`. GitHub Pages publishes that branch's `/docs` directory.
+Run the export on the data host with Python 3 and FFmpeg with VP9 support. Use `--ffmpeg /path/to/ffmpeg` to select a binary. The exporter caches media by content on the data host and rebuilds the published tree under `docs/media/<dataset>/<task-id>/`. Each task folder contains its frame, available poster and named clips. Larger clips are encoded at up to 480 pixels wide and 12 fps for browser playback. Commit updated files under `docs/` and push to `main`. GitHub Pages publishes that branch's `/docs` directory.
+
+RoboSim groups the 50 RoboTwin 2.0 tasks into Pick and Place (29), Sorting and Stacking (6), Bimanual Cooperation (2), and Tool Use and Interaction (13). The task-to-category mapping is in [scripts/robotwin_groups.json](scripts/robotwin_groups.json). RoboTwin 2.0 opens each task on its official world camera. The robot selector lists the available models for that task. Each model has its own clip and poster under `docs/media/RoboTwin-2.0/<category>/<task-id>/world/`. The catalog includes the original video URL for each world view.
 
 ## Datasets and credits
 

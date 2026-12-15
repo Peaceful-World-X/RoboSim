@@ -2,6 +2,7 @@
 import argparse
 import base64
 import hashlib
+import fcntl
 import json
 import os
 import re
@@ -13,6 +14,12 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parents[1] / "docs"
+CACHE = SITE.parent / ".media-cache"
+DATASETS = {
+    "liberopro": "LIBERO-Pro-2.0", "robocoliseum": "RoboColiseum", "dojo": "RoboDojo",
+    "ebench": "EBench", "lab": "RoboLab", "casa": "RoboCasa365",
+    "twin": "RoboTwin-2.0", "libero": "LIBERO",
+}
 DOJO_GROUPS = dict(zip("泛化 精度 记忆 长程 开放".split(),
                        ["Generalization", "Precision", "Memory", "Long-Horizon", "Open"]))
 
@@ -61,7 +68,7 @@ def export_asset(source, web, ffmpeg):
         suffix = file.suffix
     compact = suffix in (".mp4", ".webm") and len(data) > 1024 * 1024
     digest = hashlib.sha256(data + (b"vp9-480-12-v1" if compact else b"")).hexdigest()[:24]
-    target = SITE / "media" / digest[:2] / (digest + (".webm" if compact else suffix))
+    target = CACHE / digest[:2] / (digest + (".webm" if compact else suffix))
     if not target.exists():
         target.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile(dir=target.parent, suffix=target.suffix) as tmp:
@@ -80,7 +87,7 @@ def export_asset(source, web, ffmpeg):
                 target.chmod(0o644)
             except FileExistsError:
                 pass
-    return target.relative_to(SITE).as_posix()
+    return target
 
 
 def task_record(key, row):
@@ -108,6 +115,73 @@ def task_record(key, row):
     return task
 
 
+def safe_component(value):
+    if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", value):
+        raise ValueError(f"Invalid media directory or file name: {value!r}")
+    return value
+
+
+def prepare_world_views(row, evidence):
+    views = []
+    for view in row.get("worldViews", []):
+        model = view["model"]
+        record = evidence.get(model, {})
+        if record and (record["camera"] != "world" or
+                       any(record[key] != view[key] for key in ("video", "poster"))):
+            raise ValueError(f"World-view source mismatch for {row['id']}/{model}")
+        item = dict(model=model, code=safe_component(record.get("code", model.lower().replace(" ", "-"))),
+                    camera="world", video=view["video"], poster=view["poster"])
+        if record.get("source", "").startswith("https://robotwin-platform.github.io/"):
+            item["source"] = record["source"]
+        views.append(item)
+    return views
+
+
+def stage_media(catalogs, paths, stage):
+    def place(directory, name, src):
+        asset = paths[src]
+        relative = directory / (safe_component(name) + asset.suffix)
+        dest = stage / relative
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        os.link(asset, dest)
+        return relative.as_posix()
+
+    for platform in catalogs:
+        for task in platform["tasks"]:
+            directory = Path("media", DATASETS[platform["key"]])
+            if platform["key"] == "twin":
+                directory /= safe_component(task["categories"][0].lower().replace(" ", "-"))
+            directory /= safe_component(task["id"])
+            task["image"] = place(directory, "frame", task["image"])
+            if "poster" in task:
+                task["poster"] = place(directory, "poster", task["poster"])
+            task["clips"] = [[kind, place(directory, kind, src)] for kind, src in task["clips"]]
+            for view in task.get("worldViews", []):
+                for field in ("video", "poster"):
+                    view[field] = place(directory / "world", view["code"], view[field])
+
+
+def publish(catalogs, paths):
+    with tempfile.TemporaryDirectory(dir=CACHE) as work:
+        stage = Path(work)
+        stage_media(catalogs, paths, stage)
+        (stage / "catalog.json").write_text(
+            json.dumps(catalogs, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        media = SITE / "media"
+        backup = stage / "previous-media"
+        if media.exists():
+            media.rename(backup)
+        try:
+            (stage / "media").rename(media)
+            os.replace(stage / "catalog.json", SITE / "catalog.json")
+        except BaseException:
+            if media.exists():
+                media.rename(stage / "media")
+            if backup.exists():
+                backup.rename(media)
+            raise
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--web", type=Path, default=SITE.parents[1] / "web")
@@ -120,11 +194,25 @@ def main():
     if not platforms.items:
         raise ValueError("No date-tagged platform buttons in the source catalog")
     catalogs = sorted(platforms.items, key=lambda p: p["date"], reverse=True)
+    evidence_path = web.parent / "evidence" / "twin-world-sources.json"
+    world_sources = read_json(evidence_path) if evidence_path.exists() else {}
     assets = set()
     for platform in catalogs:
         key = platform["key"]
         raw = read_json(web / ("tasks.json" if key == "dojo" else f"catalog/{key}.json"))
         rows = [task_record(key, row) for row in raw]
+        if key == "twin":
+            groups = read_json(Path(__file__).with_name("robotwin_groups.json"))
+            by_id = {task: group for group, tasks in groups.items() for task in tasks}
+            if len(by_id) != sum(map(len, groups.values())) or set(by_id) != {r["id"] for r in rows}:
+                raise ValueError("Each RoboTwin task must have exactly one primary category")
+            for row, source in zip(rows, raw):
+                row["categories"] = [by_id[row["id"]]]
+                by_model = {v["model"]: v for v in world_sources.get(row["id"], [])}
+                views = prepare_world_views(source, by_model)
+                if views:
+                    row["worldViews"] = views
+                    assets.update(v[k] for v in views for k in ("video", "poster"))
         if len({row["id"] for row in rows}) != len(rows):
             raise ValueError(f"Duplicate task IDs in {key}")
         platform["tasks"] = rows
@@ -136,19 +224,12 @@ def main():
     sources = sorted(assets)
     with ThreadPoolExecutor(args.jobs) as pool:
         paths = dict(zip(sources, pool.map(lambda src: export_asset(src, web, args.ffmpeg), sources)))
-    for platform in catalogs:
-        for row in platform["tasks"]:
-            for key in ("image", "poster"):
-                if key in row:
-                    row[key] = paths[row[key]]
-            row["clips"] = [[kind, paths[path]] for kind, path in row["clips"]]
-    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=SITE, delete=False) as tmp:
-        json.dump(catalogs, tmp, ensure_ascii=False, separators=(",", ":"))
-        tmp.write("\n")
-    os.chmod(tmp.name, 0o644)
-    os.replace(tmp.name, SITE / "catalog.json")
+    publish(catalogs, paths)
     print(f"{len(catalogs)} platforms, {sum(len(p['tasks']) for p in catalogs)} entries, {len(set(paths.values()))} assets")
 
 
 if __name__ == "__main__":
-    main()
+    CACHE.mkdir(exist_ok=True)
+    with (CACHE / "sync.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        main()
