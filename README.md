@@ -1,6 +1,16 @@
-# RoboSim
-
-[Open the dataset browser](https://peaceful-world-x.github.io/RoboSim/) · [Star on GitHub](https://github.com/Peaceful-World-X/RoboSim)
+<div align="center">
+  <h1>RoboSim</h1>
+  <p>
+    <a href="https://peaceful-world-x.github.io/RoboSim/"><strong>Open the dataset browser</strong></a>
+    ·
+    <a href="https://github.com/Peaceful-World-X/RoboSim">Star on GitHub</a>
+  </p>
+  <p>
+    <a href="https://peaceful-world-x.github.io/RoboSim/">
+      <img src="assets/dataset-browser.png" width="100%" alt="RoboSim dataset browser showing RoboDojo tasks and a two-arm robot stacking bowls">
+    </a>
+  </p>
+</div>
 
 Browse robotics datasets by platform, category and task in English or Chinese. Select a task to see its robot, dataset frame and available demonstrations. LIBERO-Pro 2.0 separates training and held-out evaluation. The evaluation preview opens on the initial frame and offers a separate model replay.
 
