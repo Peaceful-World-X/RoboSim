@@ -97,12 +97,13 @@ def task_record(key, row):
     if row.get("mainPoster"):
         task["poster"] = row["mainPoster"]
     clips = []
+    episode_kind = {"Training": "training", "Held-out evaluation": "replay"}.get(row.get("split"))
     if row.get("overlookVideo"):
         clips.append(["overlook", row["overlookVideo"]])
     if row.get("videoSuccess") and row.get("video"):
-        clips.append(["training" if row.get("split") == "Training" else "success", row["video"]])
+        clips.append([episode_kind or "success", row["video"]])
     if row.get("referenceVideo"):
-        clips.append(["replay" if row.get("kind") == "evaluationReplay" else "demo", row["referenceVideo"]])
+        clips.append([episode_kind or "demo", row["referenceVideo"]])
     task["clips"] = clips
     return task
 
