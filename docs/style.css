@@ -1,0 +1,108 @@
+:root {
+  color-scheme: light;
+  --ink: #302b26;
+  --muted: #74685e;
+  --accent: #9d452b;
+  --line: #e2d7ca;
+  --active: #fae8dc;
+  --paper: #fffcf8;
+  --mono: "IBM Plex Mono", Consolas, monospace;
+  font: 15px/1.46 Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  background: #f6f2ec;
+}
+* {box-sizing: border-box}
+[hidden] {display: none !important}
+body {margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column}
+button, input, select {font: inherit; color: inherit}
+button, select {cursor: pointer}
+button {border: 0; background: transparent}
+button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible {outline: 2px solid #bc6549; outline-offset: -2px}
+header {background: #282420; color: #fff7ef; padding: 0 clamp(14px, 2.2vw, 40px); min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px}
+.brand, .project-links, #star, .langs, .tools, .section-head {display: flex; align-items: center}
+.brand {gap: 10px; font: bold 27px Georgia, serif; letter-spacing: -.04em}
+.brand span {color: #eda887}
+.project-links {gap: 13px}
+#visits {display: inline-flex; font-size: 11px; color: #efd9ca}
+#visitBadge {max-width: 130px}
+#star {border: 1px solid #847365; border-radius: 8px; color: inherit; text-decoration: none; padding: 4px 11px; gap: 5px; font-size: 13px; font-weight: 650}
+#star:hover {background: #494036}
+#star span:first-child {font-size: 19px; line-height: 1}
+.out {color: #ceb3a0}
+.langs {background: #413932; border-radius: 8px; padding: 3px}
+.langs button {font-size: 12px; color: #f5eadf; padding: 4px 9px; border-radius: 5px}
+.langs [aria-pressed=true] {color: var(--ink); background: #fff6ed}
+main {display: flex; flex-direction: column; min-height: 0; flex: 1; padding: 0 clamp(12px, 2.2vw, 40px) clamp(12px, 2vw, 28px)}
+.toolbar {display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: clamp(12px, 2vh, 24px) 0}
+.title {display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap}
+h1, h2, h3, p, dl, dd, figure {margin: 0}
+h1 {font: 600 clamp(22px, 2.1vw, 35px)/1.2 Georgia, "Songti SC", serif; letter-spacing: -.035em}
+#summary {font-size: 12px; color: var(--muted)}
+.tools {gap: 8px}
+.search, select {border: 1px solid var(--line); background: var(--paper); border-radius: 8px; min-height: 39px}
+.search {display: flex; align-items: center; padding: 0 8px; gap: 4px; color: var(--muted)}
+.search span {font: 24px Georgia, serif}
+input {width: clamp(145px, 17vw, 252px); background: transparent; border: 0; padding: 8px 4px; font-size: 13px}
+select {padding: 6px 8px; font-size: 13px}
+.workspace {flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(145px,.75fr) minmax(150px,.88fr) minmax(230px,1.8fr) minmax(235px,1.36fr); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--paper)}
+.pane {min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 14px 9px 8px}
+.pane + .pane {border-left: 1px solid var(--line)}
+h2, .section-head {color: var(--muted); font-size: 13px; font-weight: 700}
+.pane > h2, .section-head {padding: 0 9px 12px}
+.section-head {justify-content: space-between}
+output, time, .id, .total {font-family: var(--mono); font-variant-numeric: tabular-nums}
+.platform {background: #f3ede5}
+.preview {background: #faf6f0; padding-inline: clamp(10px, 1.2vw, 22px)}
+.preview > h2 {padding-inline: 0}
+nav, #tasks, .detail {overflow: auto; scrollbar-width: thin; scrollbar-color: #cebdad transparent}
+nav button, .task {width: 100%; text-align: left; display: flex; align-items: center; gap: 8px; border-radius: 7px; margin: 0 0 2px; padding: 9px 8px; font-size: 14px}
+nav button:hover, .task:hover {background: #f4eee7}
+nav button[aria-pressed=true], .task[aria-pressed=true] {background: var(--active); color: var(--accent); font-weight: 650}
+time {padding: 2px 4px; color: #67584c; font-size: 10px; background: #e9dfd3; border-radius: 4px}
+.total, #count {margin-left: auto; color: var(--muted); font-size: 12px}
+.task {padding: 3px 7px; min-height: 42px; border: 1px solid transparent; font-size: 13px; font-weight: 560; line-height: 1.3}
+.task[aria-pressed=true] {border-color: #d99575}
+.task img {height: 35px; width: 52px; flex: none; object-fit: cover; background: #e9dfd3; border-radius: 4px}
+.play-glyph {font: 11px var(--mono); color: #a66547; margin-left: auto}
+figure {background: #26221f; border-radius: 9px; overflow: hidden; aspect-ratio: 4/3; display: grid; place-items: center}
+figure img, figure video {width: 100%; height: 100%; max-height: 100%; min-height: 0; object-fit: contain}
+.media-controls {display: flex; gap: 4px; margin-top: 8px; flex-wrap: wrap}
+.media-controls button {border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font-size: 11px; color: var(--muted)}
+.media-controls [aria-pressed=true] {color: var(--accent); border-color: #d7a58c; background: #f8e8da}
+h3 {margin-top: 17px; font-size: clamp(18px, 1.6vw, 25px); line-height: 1.25; overflow-wrap: anywhere}
+.id {font-size: 12px; color: var(--muted); overflow-wrap: anywhere; margin: 5px 0 18px}
+dl {border-top: 1px solid var(--line); font-size: 13px; padding-top: 5px}
+dl div {display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 6px 0}
+dt {color: var(--muted); flex: none}
+dd {text-align: right}
+.empty, #status {font-size: 14px; color: var(--muted); padding: 12px}
+@media (max-width: 950px) and (min-width: 741px) {
+  .workspace {grid-template-columns: 133px 134px minmax(185px, 1fr) minmax(196px, .95fr)}
+  .pane {padding-inline: 6px}
+  nav button {font-size: 12px}
+  .title {display: block}
+}
+@media (max-width: 740px) {
+  body {height: auto; min-height: 100dvh}
+  header {min-height: 50px; gap: 5px}
+  .brand {font-size: 22px; gap: 5px}
+  .brand img {width: 25px; height: 25px}
+  .project-links {gap: 6px}
+  #star {padding: 3px 6px}
+  .langs button {padding: 4px 5px}
+  .toolbar {flex-direction: column; align-items: stretch}
+  .title {justify-content: space-between; gap: 6px}
+  .search, .search input {flex: 1; min-width: 0}
+  .workspace {display: flex; flex-direction: column}
+  .pane + .pane {border-left: 0; border-top: 1px solid var(--line)}
+  .pane {padding: 8px}
+  .pane > h2, .section-head {padding: 0 5px 5px}
+  nav {display: flex; gap: 3px; overflow-x: auto}
+  nav button {flex: none; width: auto; white-space: nowrap; padding: 6px 8px; font-size: 12px}
+  #tasks {height: clamp(145px, 25dvh, 245px)}
+  .detail {overflow: visible}
+  figure {max-height: 50dvh}
+}
+@media (max-width: 365px) {
+  header {flex-wrap: wrap; padding-block: 6px}
+}

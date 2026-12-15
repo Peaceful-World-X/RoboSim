@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#292520">
+  <meta name="description" content="Explore robotics simulation datasets by platform, task, robot and demonstration.">
+  <title>RoboSim · Dataset browser</title>
+  <link rel="icon" href="./icon.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./catalog.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="./icon.svg" alt="" width="32" height="32"><strong>Robo<span>Sim</span></strong></div>
+    <div class="project-links">
+      <span id="visits" title="Page views"><img id="visitBadge" src="https://visitor-badge.laobi.icu/badge?page_id=Peaceful-World-X.RoboSim.web&amp;left_text=visits&amp;left_color=%236B5B52&amp;right_color=%23D97757" referrerpolicy="no-referrer" alt="Visits unavailable" height="20"></span>
+      <a id="star" href="https://github.com/Peaceful-World-X/RoboSim" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">☆</span> Star <span class="out" aria-hidden="true">↗</span></a>
+      <div class="langs" aria-label="Language"><button id="en" lang="en" aria-pressed="true">EN</button><button id="zh" lang="zh" aria-pressed="false">中文</button></div>
+    </div>
+  </header>
+  <main>
+    <div class="toolbar">
+      <div class="title"><h1 id="heading">Dataset browser</h1><span id="summary"></span></div>
+      <div class="tools">
+        <label class="search"><span aria-hidden="true">⌕</span><input type="search" id="search" placeholder="Search task name or ID" aria-label="Search task name or ID"></label>
+        <select id="filter" hidden aria-label="Filter"></select>
+      </div>
+    </div>
+    <div class="workspace">
+      <section class="platform pane"><h2 id="platformTitle">Platforms</h2><nav id="platforms" aria-labelledby="platformTitle"></nav></section>
+      <section class="categories pane"><h2 id="catTitle">Categories</h2><nav id="cats" aria-labelledby="catTitle"></nav></section>
+      <section class="tasks pane">
+        <div class="section-head"><h2 id="tasksTitle">Tasks</h2><output id="count"></output></div>
+        <div id="tasks" aria-labelledby="tasksTitle"></div>
+      </section>
+      <section class="preview pane" id="preview"><h2 id="previewTitle">Task preview</h2>
+        <div id="detail" class="detail"></div>
+      </section>
+    </div>
+    <p id="status" role="status">Loading catalog…</p>
+  </main>
+</body>
+</html>
