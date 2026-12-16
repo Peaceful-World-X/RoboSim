@@ -14,6 +14,19 @@
 * {box-sizing: border-box}
 [hidden] {display: none !important}
 body {margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column}
+#ruawebQuick {display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 6px clamp(14px, 2.2vw, 40px); background: #f2ddcc; color: #6d2f1c; border-bottom: 1px solid #dfc0aa; text-decoration: none; font-size: 13px; font-weight: 600}
+#ruawebQuick strong {font: 700 15px Georgia, "Songti SC", serif; letter-spacing: -.01em}
+#ruawebQuick .quick-arrow {font: 700 15px var(--mono); transition: transform 150ms ease}
+#ruawebQuick .quick-sep {opacity: .65}
+html[lang="en"] .quick-zh, html[lang="zh-CN"] .quick-en {display: none}
+@media (hover: hover) {
+  #ruawebQuick:hover {background: #ecd0bc}
+  #ruawebQuick:hover .quick-arrow {transform: translateX(3px)}
+}
+@media (prefers-reduced-motion: reduce) {
+  #ruawebQuick .quick-arrow {transition: none}
+  #ruawebQuick:hover .quick-arrow {transform: none}
+}
 button, input, select {font: inherit; color: inherit}
 button, select {cursor: pointer}
 button {border: 0; background: transparent}
@@ -95,6 +108,7 @@ dd {text-align: right}
 }
 @media (max-width: 740px) {
   body {height: auto; min-height: 100dvh}
+  #ruawebQuick {min-height: 34px; padding-block: 5px; font-size: 12px}
   header {display: grid; grid-template-columns: 1fr auto auto; gap: 8px; padding-block: 8px}
   .brand {font-size: 22px; gap: 5px}
   .brand img {width: 25px; height: 25px}
