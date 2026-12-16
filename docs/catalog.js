@@ -8,6 +8,8 @@ const node = (tag, text, className) => {
 
 const language = {current: "en"}
 try { if (localStorage.getItem("robosim.lang") === "zh") language.current = "zh" } catch {}
+const requestedLanguage = new URLSearchParams(location.search).get("lang")
+if (["en", "zh"].includes(requestedLanguage)) language.current = requestedLanguage
 const tr = (en, zh) => language.current === "zh" ? zh : en
 const names = {
   Generalization: "泛化", Precision: "精度", Memory: "记忆", "Long-Horizon": "长程", Open: "开放",
@@ -55,6 +57,7 @@ function labels() {
   document.documentElement.lang = tr("en","zh-CN")
   const strings = {
     heading: ["Dataset browser","数据集预览"], platformTitle: ["Platforms","仿真平台"],
+    platformLabel: ["Platforms","平台"], taskLabel: ["Tasks","任务"], starLabel: ["GitHub stars","GitHub 收藏数"],
     catTitle: ["Categories","任务类别"], tasksTitle: ["Tasks","具体任务"], previewTitle: ["Task preview","任务预览"]
   }
   for (const [id, pair] of Object.entries(strings)) $(id).textContent = tr(...pair)
@@ -63,7 +66,8 @@ function labels() {
   $("star").title = tr("Open RoboSim on GitHub to star it","在 GitHub 打开 RoboSim 并加星")
   $("visits").title = tr("Page views for RoboSim","RoboSim 页面访问次数")
   $("visitBadge").alt = tr("Visits unavailable","访问量暂不可用")
-  $("summary").textContent = tr(platforms.length+" platforms · "+entryCount()+" tasks",platforms.length+" 个平台 · "+entryCount()+" 条任务")
+  $("platformCount").textContent = platforms.length
+  $("taskCount").textContent = entryCount()
   for (const key of ["en","zh"]) pressed($(key),language.current === key)
 }
 
@@ -232,6 +236,22 @@ function redraw() {
   renderList()
 }
 
+async function loadStars() {
+  const count = $("starCount")
+  try {
+    const response = await fetch("https://api.github.com/repos/Peaceful-World-X/RoboSim")
+    if (!response.ok) return
+    const {stargazers_count: stars} = await response.json()
+    if (Number.isInteger(stars) && stars >= 0) {
+      count.textContent = String(stars)
+      count.hidden = false
+    }
+  } catch {
+    // The repository link remains usable if GitHub is unavailable.
+  }
+}
+loadStars()
+
 async function start() {
   const response = await fetch("./catalog.json?v=2")
   if (!response.ok) throw Error("Catalog HTTP "+response.status)
@@ -242,6 +262,11 @@ async function start() {
   for (const key of ["en","zh"]) $(key).onclick = () => {
     if (language.current === key) return
     language.current = key
+    const url = new URL(location.href)
+    if (url.searchParams.has("lang")) {
+      url.searchParams.set("lang", key)
+      history.replaceState(null, "", url)
+    }
     try {localStorage.setItem("robosim.lang",key)} catch {}
     redraw()
   }

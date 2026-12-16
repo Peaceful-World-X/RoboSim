@@ -161,6 +161,29 @@ def stage_media(catalogs, paths, stage):
                     view[field] = place(directory / "world", view["code"], view[field])
 
 
+def write_count_badges(catalogs):
+    output = SITE.parent / "assets" / "badges"
+    output.mkdir(parents=True, exist_ok=True)
+    metrics = [
+        ("platforms", len(catalogs), "Platforms", "平台", 59),
+        ("tasks", sum(len(p["tasks"]) for p in catalogs), "Tasks", "任务", 39),
+    ]
+    for key, count, en, zh, width in metrics:
+        for suffix, label, left in [("", en, width), ("-zh", zh, 38)]:
+            right = 14 + 8 * len(str(count))
+            total = left + right
+            svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{total}" height="20" role="img" aria-label="{label} {count}">
+  <title>{label} {count}</title>
+  <clipPath id="edges"><rect width="{total}" height="20" rx="3"/></clipPath>
+  <g clip-path="url(#edges)"><rect width="{total}" height="20" fill="#6b5b52"/><rect x="{left}" width="{right}" height="20" fill="#875239"/></g>
+  <g fill="white" font-family="Verdana, sans-serif" font-size="11" text-anchor="middle">
+    <text x="{left / 2}" y="14">{label}</text><text x="{left + right / 2}" y="14">{count}</text>
+  </g>
+</svg>
+'''
+            (output / f"{key}{suffix}.svg").write_text(svg, encoding="utf-8")
+
+
 def publish(catalogs, paths):
     with tempfile.TemporaryDirectory(dir=CACHE) as work:
         stage = Path(work)
@@ -225,6 +248,7 @@ def main():
     with ThreadPoolExecutor(args.jobs) as pool:
         paths = dict(zip(sources, pool.map(lambda src: export_asset(src, web, args.ffmpeg), sources)))
     publish(catalogs, paths)
+    write_count_badges(catalogs)
     print(f"{len(catalogs)} platforms, {sum(len(p['tasks']) for p in catalogs)} entries, {len(set(paths.values()))} assets")
 
 

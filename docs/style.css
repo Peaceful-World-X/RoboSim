@@ -19,16 +19,28 @@ button, select {cursor: pointer}
 button {border: 0; background: transparent}
 button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible {outline: 2px solid #bc6549; outline-offset: -2px}
 header {background: #282420; color: #fff7ef; padding: 0 clamp(14px, 2.2vw, 40px); min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px}
-.brand, .project-links, #star, .langs, .tools, .section-head {display: flex; align-items: center}
+.brand, .catalog-stats, #star, .langs, .tools, .section-head {display: flex; align-items: center}
 .brand {gap: 10px; font: bold 27px Georgia, serif; letter-spacing: -.04em}
 .brand span {color: #eda887}
-.project-links {gap: 13px}
-#visits {display: inline-flex; font-size: 11px; color: #efd9ca}
+.catalog-stats {margin-left: auto; gap: 7px; flex-wrap: wrap}
+#visits, .stat {display: inline-flex; align-items: center; font: 11px/20px Verdana, sans-serif}
 #visitBadge {max-width: 130px}
-#star {border: 1px solid #e5ad96; border-radius: 999px; background: #faeee7; color: #594235; text-decoration: none; padding: 4px 12px; gap: 7px; min-width: 0; font: 15px/1.4 Georgia, "Songti SC", serif}
-#star:hover {background: #ffe0ce; border-color: #d5805d}
-.repo-star {flex: none; font-size: 15px}
-.repo-name {white-space: nowrap; overflow: hidden; text-overflow: ellipsis}
+.stat {border-radius: 3px; overflow: hidden; color: #fff; background: #6b5b52}
+.stat span, .stat strong {padding-inline: 6px}
+.stat strong {background: #875239; font-variant-numeric: tabular-nums; font-weight: 600}
+#star {border-radius: 999px; background: #f8eee3; color: #584333; text-decoration: none; padding: 4px 12px; gap: 8px; min-width: 0; font: 16px/1.4 Georgia, "Songti SC", serif}
+.repo-star {flex: none; transition: fill 150ms ease, transform 150ms ease}
+.repo-name {white-space: nowrap}
+#starCount {border-left: 1px solid #d8c2ae; padding-left: 8px; font: 600 12px/1.2 var(--mono)}
+#star:focus-visible .repo-star {fill: #dcaf77}
+@media (hover: hover) {
+  #star:hover .repo-star {fill: #dcaf77; transform: scale(1.06)}
+}
+@media (prefers-reduced-motion: reduce) {
+  .repo-star {transition: none}
+  #star:hover .repo-star {transform: none}
+}
+.visually-hidden {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap}
 .langs {background: #413932; border-radius: 8px; padding: 3px}
 .langs button {font-size: 12px; color: #f5eadf; padding: 4px 9px; border-radius: 5px}
 .langs [aria-pressed=true] {color: var(--ink); background: #fff6ed}
@@ -37,7 +49,6 @@ main {display: flex; flex-direction: column; min-height: 0; flex: 1; padding: 0 
 .title {display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap}
 h1, h2, h3, p, dl, dd, figure {margin: 0}
 h1 {font: 600 clamp(22px, 2.1vw, 35px)/1.2 Georgia, "Songti SC", serif; letter-spacing: -.035em}
-#summary {font-size: 12px; color: var(--muted)}
 .tools {gap: 8px}
 .search, select {border: 1px solid var(--line); background: var(--paper); border-radius: 8px; min-height: 39px}
 .search {display: flex; align-items: center; padding: 0 8px; gap: 4px; color: var(--muted)}
@@ -84,11 +95,13 @@ dd {text-align: right}
 }
 @media (max-width: 740px) {
   body {height: auto; min-height: 100dvh}
-  header {min-height: 50px; gap: 5px}
+  header {display: grid; grid-template-columns: 1fr auto auto; gap: 8px; padding-block: 8px}
   .brand {font-size: 22px; gap: 5px}
   .brand img {width: 25px; height: 25px}
-  .project-links {gap: 6px}
-  #star {padding: 3px 8px; max-width: clamp(75px, 29vw, 190px)}
+  .catalog-stats {grid-column: 1 / -1; grid-row: 2; margin-left: 0}
+  .repo-owner {display: none}
+  #star {grid-column: 2; grid-row: 1; padding: 3px 8px; gap: 5px}
+  .langs {grid-column: 3; grid-row: 1}
   .langs button {padding: 4px 5px}
   .toolbar {flex-direction: column; align-items: stretch}
   .title {justify-content: space-between; gap: 6px}
@@ -102,9 +115,6 @@ dd {text-align: right}
   #tasks {height: clamp(145px, 25dvh, 245px)}
   .detail {overflow: visible}
   figure {max-height: 50dvh}
-}
-@media (max-width: 365px) {
-  header {flex-wrap: wrap; padding-block: 6px}
 }
 
 .world-model {display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted)}
